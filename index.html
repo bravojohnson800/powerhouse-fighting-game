@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POWERHOUSE Fighting Game</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ overflow:hidden;
+}
+header{
+ padding:12px;background:#17100c;
+ color:#e9b879;font-size:25px;
+ font-weight:900;letter-spacing:4px;
+}
+#hud{display:flex;justify-content:space-around;
+ align-items:center;padding:12px 5px;gap:10px}
+.player{width:42%}
+.name{font-weight:bold;color:#e9bd7a;margin-bottom:7px}
+.health{height:16px;background:#444;border:2px solid white}
+.fill{height:100%;width:100%;background:#c92828;transition:width .2s}
+#timer{font-size:27px;color:#f6d38b;font-weight:bold}
+#arena{
+ position:relative;height:48vh;min-height:260px;
+ overflow:hidden;border-top:3px solid #b58a4e;
+ border-bottom:4px solid #b58a4e;
+ background:linear-gradient(#17152b,#443039 65%,#17100d);
+}
+#arena:before{
+ content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(90deg,transparent 0 80px,#ffffff08 81px 83px);
+}
+.city{
+ position:absolute;bottom:30%;width:100%;height:65%;
+ background:repeating-linear-gradient(90deg,#171820 0 45px,#282735 46px 58px);
+ clip-path:polygon(0 40%,10% 40%,10% 5%,22% 5%,22% 45%,35% 45%,35% 0,48% 0,48% 38%,63% 38%,63% 10%,77% 10%,77% 42%,90% 42%,90% 15%,100% 15%,100% 100%,0 100%);
+ opacity:.85;
+}
+.floor{
+ position:absolute;bottom:0;width:100%;height:30%;
+ background:linear-gradient(#332a2c,#080808);
+}
+.fighter{
+ position:absolute;bottom:18%;width:100px;height:170px;
+ font-size:85px;filter:drop-shadow(0 0 12px #e7a957);
+ display:flex;align-items:center;justify-content:center;
+ transition:left .15s,transform .15s;
+}
+#one{left:18%}
+#two{left:65%;transform:scaleX(-1)}
+.fighter.hit{animation:hit .25s}
+@keyframes hit{50%{transform:translateX(30px) rotate(15deg)}}
+#message{
+ position:absolute;top:12px;width:100%;
+ font-size:25px;font-weight:900;color:#ffd58d;
+ text-shadow:2px 3px #000;
+}
+#controls{padding:12px 5px}
+.buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
+button{
+ background:#241912;color:white;border:2px solid #bd9052;
+ border-radius:12px;padding:15px 13px;
+ font-weight:bold;font-size:14px;min-width:85px;
+ touch-action:manipulation;
+}
+button:active{background:#a66c32;transform:scale(.94)}
+#restart{background:#71421e}
+#instructions{font-size:12px;color:#aaa;margin-top:10px}
+</style>
+</head>
+<body>
+<header>POWERHOUSE</header>
+<section id="hud">
+ <div class="player">
+  <div class="name">POWERHOUSE</div>
+  <div class="health"><div id="h1" class="fill"></div></div>
+ </div>
+ <div id="timer">99</div>
+ <div class="player">
+  <div class="name">SHADOW KING</div>
+  <div class="health"><div id="h2" class="fill"></div></div>
+ </div>
+</section>
+<div id="arena">
+ <div class="city"></div><div class="floor"></div>
+ <div id="message">FIGHT!</div>
+ <div id="one" class="fighter">🥷🏿</div>
+ <div id="two" class="fighter">🥷🏾</div>
+</div>
+<section id="controls">
+ <div class="buttons">
+  <button onclick="move(-1)">◀ MOVE</button>
+  <button onclick="move(1)">MOVE ▶</button>
+  <button onclick="attack(8,'PUNCH')">PUNCH</button>
+  <button onclick="attack(12,'KICK')">KICK</button>
+  <button onclick="attack(24,'SPECIAL')">SPECIAL</button>
+  <button onclick="block()">BLOCK</button>
+ </div>
+ <div class="buttons" style="margin-top:12px">
+  <button id="restart" onclick="restart()">NEW ROUND</button>
+ </div>
+ <div id="instructions">Defeat Shadow King! Watch your health and use your special attack.</div>
+</section>
+<script>
+let p1=100,p2=100,time=99,finished=false,blocking=false;
+let x=18;
+const $=id=>document.getElementById(id);
+let clock=setInterval(()=>{
+ if(finished)return;
+ time--;
+ $("timer").textContent=time;
+ if(time<=0)endRound();
+},1000);
+function update(){
+ $("h1").style.width=p1+"%";
+ $("h2").style.width=p2+"%";
+ $("one").style.left=x+"%";
+}
+function move(dir){
+ if(finished)return;
+ x=Math.max(5,Math.min(48,x+dir*5));
+ update();
+}
+function attack(damage,type){
+ if(finished)return;
+ $("message").textContent=type+"!";
+ $("two").classList.remove("hit");
+ void $("two").offsetWidth;
+ $("two").classList.add("hit");
+ p2=Math.max(0,p2-damage);
+ update();
+ if(p2<=0)endRound("POWERHOUSE WINS!");
+ else setTimeout(enemyAttack,650);
+}
+function enemyAttack(){
+ if(finished)return;
+ if(blocking){
+  $("message").textContent="BLOCKED!";
+  return;
+ }
+ p1=Math.max(0,p1-8);
+ $("message").textContent="SHADOW KING ATTACKS!";
+ update();
+ if(p1<=0)endRound("SHADOW KING WINS!");
+}
+function block(){
+ if(finished)return;
+ blocking=true;
+ $("message").textContent="BLOCKING!";
+ setTimeout(()=>blocking=false,1300);
+}
+function endRound(msg="TIME UP!"){
+ finished=true;
+ $("message").textContent=msg;
+}
+function restart(){
+ p1=100;p2=100;time=99;x=18;
+ finished=false;blocking=false;
+ $("timer").textContent=time;
+ $("message").textContent="FIGHT!";
+ update();
+}
+</script>
+</body>
+</html>
