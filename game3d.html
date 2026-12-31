@@ -199,9 +199,23 @@ scene.add(g);
 return g;
 }
 
-const player=fighter(0xffffff,0xd99b49,true);
-const enemy=fighter(0x711f2d,0xb8b8c4,false);
+const selectedFighter = localStorage.getItem("ph_selected_fighter") || "POWERHOUSE";
 
+const fighterColors = {
+"POWERHOUSE":[0xffffff,0xd99b49],
+"Too-turnt":[0xffffff,0xffffff],
+"Mula":[0xffffff,0xc9a35a],
+"Trio":[0x111111,0xd4af37],
+"Country Boy":[0x79502b,0xb58b45],
+"Ray Bandz":[0x7722aa,0xd4af37],
+"Suave":[0x174b73,0xd4af37]
+};
+
+const colors = fighterColors[selectedFighter] || [0xffffff,0xd99b49];
+
+const player = fighter(colors[0],colors[1],true);
+const enemy = fighter(0x711f2d,0xb8b8c4,false);
+player.userData.characterName = selectedFighter;
 player.position.set(0,0,3);
 enemy.position.set(0,0,-3);
 player.rotation.y=Math.PI;
