@@ -215,5 +215,33 @@ camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
 });
 </script>
+  
+<script>
+(function(){
+  const fighter = localStorage.getItem("powerhouseFighter") || "Too-turnt";
+
+  const display = document.createElement("div");
+  display.id = "powerhouse-fighter-display";
+  display.textContent = "YOUR FIGHTER: " + fighter.toUpperCase();
+
+  display.style.cssText = `
+    position:fixed;
+    top:12px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:99999;
+    background:#111;
+    color:#e5b85c;
+    border:2px solid #c99a45;
+    border-radius:10px;
+    padding:12px 18px;
+    font:bold 15px Arial;
+    text-align:center;
+  `;
+
+  document.body.appendChild(display);
+})();
+</script>
+  
 </body>
 </html>
