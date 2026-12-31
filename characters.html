@@ -1,113 +1,136 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POWERHOUSE - Fighter Select</title>
+<title>POWERHOUSE - Fighter Roster</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#090909;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-header{padding:24px 10px;background:#151515;border-bottom:2px solid #c99a45}
-h1{color:#d8ad59;letter-spacing:5px;margin:5px}
-.subtitle{color:#aaa}
-.roster{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:12px;padding:16px;max-width:850px;margin:auto
-}
-.fighter{
- background:linear-gradient(145deg,#252525,#101010);
- border:1px solid #555;border-radius:12px;padding:18px 8px;
- cursor:pointer;min-height:170px;
-}
-.fighter.selected{border:2px solid #e0b45d;box-shadow:0 0 16px #b8863b}
-.number{color:#c99a45;font-size:12px}
-.name{font-size:21px;font-weight:bold;margin:12px 0}
-.style{color:#ddd;font-size:13px}
-.personality{color:#999;font-size:12px;margin-top:8px}
-#details{padding:15px;color:#e4bd72;min-height:75px}
-button{
- background:#c99a45;color:#111;border:0;border-radius:8px;
- padding:14px 25px;font-weight:bold;font-size:16px;margin:10px
-}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:linear-gradient(120deg,#170b00,#5b3100,#100900);border-bottom:2px solid #d6a23b}
+h1{margin:0;color:#f3c45b;letter-spacing:4px}
+header p{color:#ddd}
+main{max-width:1100px;margin:auto;padding:16px}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#171717;padding:14px;border:1px solid #75521e;border-radius:10px}
+.stats strong{color:#f3c45b}
+h2{color:#f3c45b;margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.fighter{background:linear-gradient(145deg,#242424,#101010);border:1px solid #555;border-radius:12px;padding:15px 10px;text-align:center;min-height:145px;display:flex;flex-direction:column;justify-content:center}
+.fighter h3{margin:8px 0;color:#f3c45b;font-size:16px}
+.fighter p{font-size:12px;color:#bbb;margin:4px}
+.number{font-size:12px;color:#888}
+.symbol{font-size:32px}
+.available{border:2px solid #d6a23b}
+.locked{filter:grayscale(1);opacity:.68}
+button{background:#d6a23b;color:#100900;border:0;border-radius:7px;padding:9px 12px;font-weight:bold;margin-top:9px;cursor:pointer}
+button:disabled{background:#444;color:#aaa;cursor:not-allowed}
+.notice{background:#191919;border-left:4px solid #d6a23b;padding:13px;margin:18px 0;color:#ddd}
+#message{color:#f3c45b;text-align:center;min-height:24px}
+footer{text-align:center;color:#777;padding:25px}
 </style>
 </head>
 <body>
 <header>
 <h1>POWERHOUSE</h1>
-<div class="subtitle">CHOOSE YOUR FIGHTER</div>
+<p>THE ULTIMATE FIGHTING DYNASTY</p>
 </header>
 
-<div class="roster">
-<div class="fighter" onclick="choose(0)">
-<div class="number">FIGHTER 01</div>
-<div class="name">TOO-TURNT</div>
-<div class="style">Capoeira + Taekwondo</div>
-<div class="personality">Flashy • Unpredictable • Explosive</div>
+<main>
+<div class="stats">
+<div>Playable: <strong id="availableCount">7</strong></div>
+<div>Unlocked: <strong id="unlockedCount">7 / 25</strong></div>
+<div>Story Progress: <strong id="progress">0%</strong></div>
 </div>
 
-<div class="fighter" onclick="choose(1)">
-<div class="number">FIGHTER 02</div>
-<div class="name">MULA</div>
-<div class="style">Boxing + Muay Thai</div>
-<div class="personality">Powerful • Aggressive • Relentless</div>
+<div class="notice">
+<strong>STORY MODE:</strong> Begin with the original seven fighters.
+Defeat story opponents to unlock Gotti and the African Dynasty.
 </div>
 
-<div class="fighter" onclick="choose(2)">
-<div class="number">FIGHTER 03</div>
-<div class="name">TRIO</div>
-<div class="style">Kung Fu + Jeet Kune Do</div>
-<div class="personality">Technical • Strategic • Quick</div>
-</div>
+<h2>THE ORIGINAL SEVEN</h2>
+<div class="grid" id="startingRoster"></div>
 
-<div class="fighter" onclick="choose(3)">
-<div class="number">FIGHTER 04</div>
-<div class="name">COUNTRY BOY</div>
-<div class="style">Wrestling + Kickboxing</div>
-<div class="personality">Tough • Strong • Hard to stop</div>
-</div>
+<h2>STORY MODE UNLOCKS</h2>
+<div class="grid" id="lockedRoster"></div>
 
-<div class="fighter" onclick="choose(4)">
-<div class="number">FIGHTER 05</div>
-<div class="name">RAY BANDZ</div>
-<div class="style">Karate + Boxing</div>
-<div class="personality">Smooth • Disciplined • Precise</div>
-</div>
+<p id="message"></p>
+</main>
 
-<div class="fighter" onclick="choose(5)">
-<div class="number">FIGHTER 06</div>
-<div class="name">SUAVE</div>
-<div class="style">Brazilian Jiu-Jitsu + Kung Fu</div>
-<div class="personality">Calm • Slick • Dangerous up close</div>
-</div>
-</div>
-
-<div id="details">Select a fighter to see your choice.</div>
-<button onclick="confirmFighter()">CONFIRM FIGHTER</button>
-<div><a href="game3d.html" style="color:#c99a45">BACK TO THE ARENA</a></div>
+<footer>POWERHOUSE FIGHTING GAME • ORIGINAL CHARACTER UNIVERSE</footer>
 
 <script>
-let selected=-1;
-const names=["Too-turnt","Mula","Trio","Country Boy","Ray Bandz","Suave"];
-function choose(i){
- selected=i;
- document.querySelectorAll(".fighter").forEach((f,n)=>{
- f.classList.toggle("selected",n===i);
- });
- document.getElementById("details").textContent=
- names[i]+" SELECTED — Ready to fight!";
+const fighters = [
+{name:"POWERHOUSE",style:"POWERHOUSE HYBRID",symbol:"👑",start:true},
+{name:"Too-turnt",style:"Capoeira • Taekwondo",symbol:"🔥",start:true},
+{name:"Mula",style:"Boxing • Muay Thai",symbol:"🥊",start:true},
+{name:"Trio",style:"Kung Fu • Jeet Kune Do",symbol:"🐉",start:true},
+{name:"Country Boy",style:"Wrestling • Kickboxing",symbol:"🤠",start:true},
+{name:"Ray Bandz",style:"Karate • Boxing",symbol:"💰",start:true},
+{name:"Suave",style:"Brazilian Jiu-Jitsu • Kung Fu",symbol:"🌴",start:true},
+
+{name:"Gotti",style:"Professional Boxing",symbol:"🥊",unlock:1},
+{name:"Olorun",style:"Supreme Creator • Divine Power",symbol:"☀️",unlock:2},
+{name:"Shango",style:"Thunder • Lightning",symbol:"⚡",unlock:3},
+{name:"Oya",style:"Wind • Storms",symbol:"🌪️",unlock:4},
+{name:"Ogun",style:"Iron • Warfare",symbol:"⚔️",unlock:5},
+{name:"Anansi",style:"Trickery • Strategy",symbol:"🕷️",unlock:6},
+{name:"Nyame",style:"Sky • Celestial Power",symbol:"🌌",unlock:7},
+{name:"Mwindo",style:"Legendary Hero",symbol:"🛡️",unlock:8},
+{name:"Mami Wata",style:"Water • Spirit Power",symbol:"🌊",unlock:9},
+{name:"Queen Amina",style:"Royal Warrior",symbol:"👸",unlock:10},
+{name:"Shaka Zulu",style:"Zulu Royal Warrior",symbol:"🦁",unlock:11},
+{name:"Mansa Musa",style:"Mali • Golden Empire",symbol:"💎",unlock:12},
+{name:"Sundiata Keita",style:"Lion of Mali",symbol:"🦁",unlock:13},
+{name:"Queen Nzinga",style:"Royal Warrior Queen",symbol:"👑",unlock:14},
+{name:"Taharqa",style:"Kushite Pharaoh",symbol:"𓂀",unlock:15},
+{name:"Piye",style:"Kushite King",symbol:"𓃭",unlock:16},
+{name:"Hannibal Barca",style:"Carthaginian Commander",symbol:"🐘",unlock:17},
+{name:"Menelik II",style:"Ethiopian Emperor",symbol:"👑",unlock:18}
+];
+
+function isUnlocked(f){
+if(f.start)return true;
+return (Number(localStorage.getItem("ph_story_level"))||0)>=f.unlock;
 }
-function confirmFighter(){
- if(selected<0){
-  document.getElementById("details").textContent="Choose a fighter first!";
-  return;
- }
- localStorage.setItem("powerhouseFighter",names[selected]);
- document.getElementById("details").textContent=
- names[selected]+" locked in! Fighter selection saved.";
+
+function makeCard(f,index){
+const unlocked=isUnlocked(f);
+const card=document.createElement("div");
+card.className="fighter "+(unlocked?"available":"locked");
+card.innerHTML=`
+<div class="number">FIGHTER ${index+1}</div>
+<div class="symbol">${unlocked?f.symbol:"🔒"}</div>
+<h3>${f.name}</h3>
+<p>${unlocked?f.style:"Defeat story opponents to unlock"}</p>
+<button ${unlocked?"":"disabled"}>${unlocked?"SELECT FIGHTER":"LOCKED"}</button>
+`;
+if(unlocked){
+card.querySelector("button").onclick=()=>{
+localStorage.setItem("ph_selected_fighter",f.name);
+document.getElementById("message").textContent=f.name+" selected!";
+};
 }
+return card;
+}
+
+function render(){
+const start=document.getElementById("startingRoster");
+const locked=document.getElementById("lockedRoster");
+start.innerHTML="";
+locked.innerHTML="";
+fighters.forEach((f,i)=>{
+const card=makeCard(f,i);
+if(f.start)start.appendChild(card);
+else locked.appendChild(card);
+});
+const count=fighters.filter(isUnlocked).length;
+document.getElementById("unlockedCount").textContent=count+" / 25";
+document.getElementById("progress").textContent=
+Math.round(((Number(localStorage.getItem("ph_story_level"))||0)/18)*100)+"%";
+}
+
+render();
 </script>
 </body>
 </html>
