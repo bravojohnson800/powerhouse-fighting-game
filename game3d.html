@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>POWERHOUSE 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#080808;font-family:Arial;color:white;touch-action:none}
+#game{position:fixed;inset:0}
+#hud{position:fixed;inset:0;pointer-events:none}
+#logo{position:absolute;top:12px;left:15px;font-size:23px;font-weight:900;color:#e5b66d;text-shadow:0 0 12px #b87924}
+.health{position:absolute;top:55px;width:38%;height:13px;background:#333;border:1px solid #aaa;border-radius:8px;overflow:hidden}
+#pbar{left:12px}#ebar{right:12px}
+.fill{height:100%;background:linear-gradient(90deg,#b77b25,#ffe0a0);width:100%}
+#enemyname{position:absolute;right:14px;top:72px;font-size:11px;color:#ffc978}
+#joystick{position:absolute;bottom:35px;left:25px;width:145px;height:145px;border:2px solid #ffffff70;border-radius:50%;background:#ffffff16;pointer-events:auto}
+#stick{position:absolute;width:58px;height:58px;left:41px;top:41px;border-radius:50%;background:#d7a14eaa;border:2px solid #ffe2a6}
+.btn{position:absolute;pointer-events:auto;border:2px solid #e9bd77;border-radius:50%;background:#21170ddd;color:white;font-weight:bold;display:grid;place-items:center;box-shadow:0 0 12px #a96d26aa}
+#punch{right:35px;bottom:100px;width:75px;height:75px}
+#kick{right:115px;bottom:185px;width:72px;height:72px}
+#block{right:125px;bottom:70px;width:58px;height:58px;font-size:12px}
+#special{right:28px;bottom:205px;width:65px;height:65px;color:#ffd18a}
+#lock{right:30px;top:105px;width:55px;height:55px;font-size:11px}
+#status{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:12px;color:#ffe0a0;white-space:nowrap}
+#start{position:absolute;inset:0;background:#080808dd;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto}
+#start h1{font-size:42px;color:#e7b66e;margin:0}
+#start button{padding:16px 35px;margin-top:25px;background:#bd843c;border:0;border-radius:8px;font-size:18px;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+<div id="logo">POWERHOUSE</div>
+<div class="health" id="pbar"><div class="fill" id="playerhealth"></div></div>
+<div class="health" id="ebar"><div class="fill" id="enemyhealth"></div></div>
+<div id="enemyname">RIVAL</div>
+<div id="joystick"><div id="stick"></div></div>
+<div class="btn" id="punch">PUNCH</div>
+<div class="btn" id="kick">KICK</div>
+<div class="btn" id="block">BLOCK</div>
+<div class="btn" id="special">POWER</div>
+<div class="btn" id="lock">LOCK</div>
+<div id="status">MOVE • FIGHT • DOMINATE</div>
+</div>
+<div id="start">
+<h1>POWERHOUSE</h1>
+<p>3D ARENA COMBAT</p>
+<button id="begin">ENTER ARENA</button>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x101019);
+scene.fog=new THREE.Fog(0x101019,18,45);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+document.getElementById('game').appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x39304a,2));
+const light=new THREE.DirectionalLight(0xffd59a,3);
+light.position.set(-5,10,7);
+light.castShadow=true;
+scene.add(light);
+
+const floor=new THREE.Mesh(
+new THREE.CylinderGeometry(10,10,.5,64),
+new THREE.MeshStandardMaterial({color:0x292735,metalness:.5,roughness:.65})
+);
+floor.position.y=-.3;
+floor.receiveShadow=true;
+scene.add(floor);
+
+const ring=new THREE.Mesh(
+new THREE.TorusGeometry(9.8,.12,8,100),
+new THREE.MeshStandardMaterial({color:0xd69b4e,metalness:.7,roughness:.3,emissive:0x55300a})
+);
+ring.rotation.x=Math.PI/2;
+ring.position.y=-.03;
+scene.add(ring);
+
+for(let i=0;i<24;i++){
+const a=i/24*Math.PI*2;
+const pillar=new THREE.Mesh(
+new THREE.BoxGeometry(.35,3,.35),
+new THREE.MeshStandardMaterial({color:i%2?0x29252f:0x73502e,metalness:.5})
+);
+pillar.position.set(Math.cos(a)*11,1.2,Math.sin(a)*11);
+scene.add(pillar);
+}
+
+function fighter(color,accent){
+const g=new THREE.Group();
+const mat=new THREE.MeshStandardMaterial({color,roughness:.65});
+const gold=new THREE.MeshStandardMaterial({color:accent,metalness:.7,roughness:.25});
+function part(geo,material,x,y,z){
+const m=new THREE.Mesh(geo,material);
+m.position.set(x,y,z);
+m.castShadow=true;
+g.add(m);return m;
+}
+part(new THREE.CylinderGeometry(.35,.4,.8,16),mat,0,1.25,0);
+part(new THREE.SphereGeometry(.29,20,16),new THREE.MeshStandardMaterial({color:0x80543e}),0,1.9,0);
+part(new THREE.BoxGeometry(.42,.13,.08),gold,0,1.93,.26);
+part(new THREE.BoxGeometry(.7,.22,.35),gold,0,1.55,0);
+for(const s of [-1,1]){
+part(new THREE.CapsuleGeometry(.13,.55,5,10),mat,s*.48,1.3,0);
+part(new THREE.CapsuleGeometry(.14,.65,5,10),mat,s*.19,.4,0);
+part(new THREE.SphereGeometry(.17,12,10),gold,s*.48,.9,0);
+}
+g.userData.health=100;
+scene.add(g);
+return g;
+}
+const player=fighter(0x17171c,0xd99b49);
+const enemy=fighter(0x711f2d,0xb8b8c4);
+player.position.set(0,0,3);
+enemy.position.set(0,0,-3);
+player.rotation.y=Math.PI;
+enemy.rotation.y=0;
+
+let running=false,locked=true,blocking=false;
+let joy={x:0,y:0},health=100,enemyHP=100;
+let attackTime=0;
+const stick=document.getElementById('stick');
+const joystick=document.getElementById('joystick');
+let joyPointer=null;
+
+joystick.addEventListener('pointerdown',e=>{
+joyPointer=e.pointerId;
+joystick.setPointerCapture(e.pointerId);
+moveJoy(e);
+});
+joystick.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e)});
+function moveJoy(e){
+const r=joystick.getBoundingClientRect();
+let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
+const max=48,d=Math.hypot(x,y);
+if(d>max){x=x/d*max;y=y/d*max}
+joy.x=x/max;joy.y=y/max;
+stick.style.transform=`translate(${x}px,${y}px)`;
+}
+function resetJoy(){
+joyPointer=null;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)';
+}
+joystick.addEventListener('pointerup',resetJoy);
+joystick.addEventListener('pointercancel',resetJoy);
+
+function hit(power){
+if(!running||attackTime>0)return;
+attackTime=.35;
+if(player.position.distanceTo(enemy.position)<3.1){
+enemyHP=Math.max(0,enemyHP-power);
+document.getElementById('enemyhealth').style.width=enemyHP+'%';
+enemy.position.z-=.35;
+if(enemyHP===0)document.getElementById('status').textContent='VICTORY!';
+}else{
+document.getElementById('status').textContent='MOVE CLOSER TO ATTACK';
+}
+}
+document.getElementById('punch').onpointerdown=()=>hit(7);
+document.getElementById('kick').onpointerdown=()=>hit(12);
+document.getElementById('special').onpointerdown=()=>hit(22);
+document.getElementById('block').onpointerdown=()=>blocking=true;
+document.getElementById('block').onpointerup=()=>blocking=false;
+document.getElementById('block').onpointerleave=()=>blocking=false;
+document.getElementById('lock').onpointerdown=()=>{locked=!locked;document.getElementById('status').textContent=locked?'TARGET LOCK ON':'TARGET LOCK OFF'};
+
+document.getElementById('begin').onclick=()=>{
+running=true;
+document.getElementById('start').style.display='none';
+};
+
+function animate(){
+requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),.04);
+if(running){
+if(attackTime>0)attackTime-=dt;
+const forward=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),camera.rotation.y);
+const right=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),camera.rotation.y);
+const move=right.multiplyScalar(joy.x).add(forward.multiplyScalar(-joy.y));
+if(move.length()>1)move.normalize();
+player.position.addScaledVector(move,dt*(blocking?1.4:4));
+player.position.x=THREE.MathUtils.clamp(player.position.x,-8,8);
+player.position.z=THREE.MathUtils.clamp(player.position.z,-8,8);
+if(locked){
+player.lookAt(enemy.position.x,0,enemy.position.z);
+}
+if(enemyHP>0){
+enemy.lookAt(player.position.x,0,player.position.z);
+const dist=enemy.position.distanceTo(player.position);
+if(dist>2.1){
+const dir=player.position.clone().sub(enemy.position).normalize();
+enemy.position.addScaledVector(dir,dt*.65);
+}
+}
+}
+const target=new THREE.Vector3(player.position.x,2.8,player.position.z+5.8);
+camera.position.lerp(target,.09);
+camera.lookAt(player.position.x,1,player.position.z);
+renderer.render(scene,camera);
+}
+const clock=new THREE.Clock();
+animate();
+addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
