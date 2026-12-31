@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POWERHOUSE - Fighter Select</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:24px 10px;background:#151515;border-bottom:2px solid #c99a45}
+h1{color:#d8ad59;letter-spacing:5px;margin:5px}
+.subtitle{color:#aaa}
+.roster{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;padding:16px;max-width:850px;margin:auto
+}
+.fighter{
+ background:linear-gradient(145deg,#252525,#101010);
+ border:1px solid #555;border-radius:12px;padding:18px 8px;
+ cursor:pointer;min-height:170px;
+}
+.fighter.selected{border:2px solid #e0b45d;box-shadow:0 0 16px #b8863b}
+.number{color:#c99a45;font-size:12px}
+.name{font-size:21px;font-weight:bold;margin:12px 0}
+.style{color:#ddd;font-size:13px}
+.personality{color:#999;font-size:12px;margin-top:8px}
+#details{padding:15px;color:#e4bd72;min-height:75px}
+button{
+ background:#c99a45;color:#111;border:0;border-radius:8px;
+ padding:14px 25px;font-weight:bold;font-size:16px;margin:10px
+}
+</style>
+</head>
+<body>
+<header>
+<h1>POWERHOUSE</h1>
+<div class="subtitle">CHOOSE YOUR FIGHTER</div>
+</header>
+
+<div class="roster">
+<div class="fighter" onclick="choose(0)">
+<div class="number">FIGHTER 01</div>
+<div class="name">TOO-TURNT</div>
+<div class="style">Capoeira + Taekwondo</div>
+<div class="personality">Flashy • Unpredictable • Explosive</div>
+</div>
+
+<div class="fighter" onclick="choose(1)">
+<div class="number">FIGHTER 02</div>
+<div class="name">MULA</div>
+<div class="style">Boxing + Muay Thai</div>
+<div class="personality">Powerful • Aggressive • Relentless</div>
+</div>
+
+<div class="fighter" onclick="choose(2)">
+<div class="number">FIGHTER 03</div>
+<div class="name">TRIO</div>
+<div class="style">Kung Fu + Jeet Kune Do</div>
+<div class="personality">Technical • Strategic • Quick</div>
+</div>
+
+<div class="fighter" onclick="choose(3)">
+<div class="number">FIGHTER 04</div>
+<div class="name">COUNTRY BOY</div>
+<div class="style">Wrestling + Kickboxing</div>
+<div class="personality">Tough • Strong • Hard to stop</div>
+</div>
+
+<div class="fighter" onclick="choose(4)">
+<div class="number">FIGHTER 05</div>
+<div class="name">RAY BANDZ</div>
+<div class="style">Karate + Boxing</div>
+<div class="personality">Smooth • Disciplined • Precise</div>
+</div>
+
+<div class="fighter" onclick="choose(5)">
+<div class="number">FIGHTER 06</div>
+<div class="name">SUAVE</div>
+<div class="style">Brazilian Jiu-Jitsu + Kung Fu</div>
+<div class="personality">Calm • Slick • Dangerous up close</div>
+</div>
+</div>
+
+<div id="details">Select a fighter to see your choice.</div>
+<button onclick="confirmFighter()">CONFIRM FIGHTER</button>
+<div><a href="game3d.html" style="color:#c99a45">BACK TO THE ARENA</a></div>
+
+<script>
+let selected=-1;
+const names=["Too-turnt","Mula","Trio","Country Boy","Ray Bandz","Suave"];
+function choose(i){
+ selected=i;
+ document.querySelectorAll(".fighter").forEach((f,n)=>{
+ f.classList.toggle("selected",n===i);
+ });
+ document.getElementById("details").textContent=
+ names[i]+" SELECTED — Ready to fight!";
+}
+function confirmFighter(){
+ if(selected<0){
+  document.getElementById("details").textContent="Choose a fighter first!";
+  return;
+ }
+ localStorage.setItem("powerhouseFighter",names[selected]);
+ document.getElementById("details").textContent=
+ names[selected]+" locked in! Fighter selection saved.";
+}
+</script>
+</body>
+</html>
